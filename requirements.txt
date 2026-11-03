@@ -10,3 +10,5 @@ langchain_community
 langchain_text_splitters
 langchain-qdrant
 jq
+python-docx
+docx2txt

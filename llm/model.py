@@ -1,34 +1,33 @@
 from langchain_openai import ChatOpenAI
 from core.config import settings
 from llm.ingestion import Ingestion
+from llm.retriever import Retriever
 from pathlib import Path
 from typing import List
+from langchain_core.messages import HumanMessage, AIMessage
+from llm.prompts import llm_prompt, contextualize_prompt
 
 
 
 llm = ChatOpenAI(
     model="gpt-5.4-mini",
-    api_key=settings.OPENAI_API_KEY
+    api_key=settings.OPENAI_API_KEY,
 )
 
 
-file_path = [
-    "files/City_Insider_Guide.pdf",
-    "files/GrandStay_Amenities_Guide.pdf",
-    "files/GrandStay_Policies_Handbook.pdf",
-    "files/GrandStay_Staff_SOP.pdf",
-    "files/grandstay_hotel_knowledge_base.json"
-]
-absolute_path = Path(__file__).parents[1]
+
+
+
+absolute_path = Path(__file__).resolve().parents[1]
 
 class RAGPipeline:
-    def __init__(self, file_paths: List[str]):
-        self.file_paths = file_paths
+    def __init__(self):
+        self.chat_history = []
         
     def start_ingestion(self):
         try: 
             documents = []
-            for file_path in self.file_paths:
+            for file_path in settings.file_path:
                 ingestion = Ingestion(file_path=f"{absolute_path}/{file_path}")
                 if Path(file_path).suffix == ".pdf":
                     pages = ingestion.load_pdf_file()
@@ -42,3 +41,39 @@ class RAGPipeline:
             return vector_store
         except Exception as e:
             raise RuntimeError(f"Error ingestion data: {str(e)}") from e
+        
+    def start_retriever(self, query: str):
+         try:
+             retriever = Retriever(query)
+             retrieved_context = retriever.similarity_search()
+             context = "\n\n".join(f"Page Content: {context.page_content}\n File Location: {context.metadata['source']}" for context in retrieved_context)
+             return context
+         except Exception as e:
+             raise RuntimeError(f"Error retrieving context from the vector database: {str(e)}") from e
+    
+    def query_chatbot(self, query: str):
+        try:
+            search_query = query
+            if self.chat_history:
+                contextualize_chain = contextualize_prompt | llm
+                rewritten = contextualize_chain.invoke({
+                    "query": search_query,
+                    "chat_history": self.chat_history       
+                })
+                search_query = str(rewritten.content)
+                
+            context = self.start_retriever(search_query)
+            llm_chain = llm_prompt | llm
+            response = llm_chain.invoke({
+                "query": query,
+                "context": context,
+                "chat_history": self.chat_history
+            })
+            self.chat_history.extend([
+                HumanMessage(content=query),
+                AIMessage(content=response.content)
+            ])  
+            return response.content
+        except Exception as e:
+            raise RuntimeError(f"Error generating response: {str(e)}") from e 
+                

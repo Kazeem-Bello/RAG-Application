@@ -1,4 +1,4 @@
-from langchain_community.document_loaders import PDFPlumberLoader
+from langchain_community.document_loaders import PDFPlumberLoader, Docx2txtLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from pathlib import Path
 from langchain_openai import OpenAIEmbeddings
@@ -18,6 +18,8 @@ class Ingestion:
             
     # load each file to memory 
     def load_pdf_file(self):
+        if not Path(self.file_path).exists():
+                raise FileNotFoundError(f"No file could be found here: {self.file_path}")
         loader = PDFPlumberLoader(self.file_path)
         return loader.load()
     
@@ -26,7 +28,7 @@ class Ingestion:
             data = json.load(file)
         
         documents = []
-        for knowledge_graph in data["hotel_knowledge_base"]:
+        for knowledge_graph in data.get("hotel_knowledge_base", ""):
             doc = Document(
                 page_content=(
                     f"category: {knowledge_graph["category"]}\n"
@@ -47,6 +49,7 @@ class Ingestion:
             chunk_size=1500,
             chunk_overlap=150
         )
+
         return splitter.split_documents(pages)
     
     

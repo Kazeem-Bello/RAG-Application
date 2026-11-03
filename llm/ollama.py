@@ -5,7 +5,7 @@ client = Client(
     host="http://localhost:11434"
 )
 
-
+client.
 while True:
     input_text = input("Paste your prompt here:")
     print("="*30)

@@ -10,4 +10,15 @@ file_paths = [
 ]
 
 
-RAGPipeline(file_paths).start_ingestion()
+# RAGPipeline(file_paths).start_ingestion()
+rag_pipeline = RAGPipeline()
+
+while True:
+    query = input("Enter your query here: ")
+    if query.strip().lower() in ["exit", "stop"]:
+        break
+    response = rag_pipeline.query_chatbot(query)
+    print(f"User🗣️: {query}\n")
+    print(f"Model😍: {response}\n")
+    print("===" * 30)
+    

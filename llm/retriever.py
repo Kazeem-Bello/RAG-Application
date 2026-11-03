@@ -5,8 +5,8 @@ from core.config import settings
 
 class Retriever:
     
-    def __init__(self, user_input: str):
-        self.user_input = user_input
+    def __init__(self, query: str):
+        self.query = query.strip().lower()
         
         
     def get_vector_db(self):
@@ -25,7 +25,8 @@ class Retriever:
     def similarity_search(self):
         vector_db = self.get_vector_db() 
         context = vector_db.similarity_search(
-            query=self.user_input, 
-            k=2
+            query=self.query, 
+            k=3 
         )
+        return context
     
