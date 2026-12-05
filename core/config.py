@@ -11,6 +11,7 @@ class Settings (BaseSettings):
     OLLAMA_BASE_MODEL: str
     QDRANT_BASE_URL: str
     file_path: List[str]
+    tavily_api_key: str
     
     
     

@@ -80,7 +80,7 @@ while True:
         break
     messages = [{"role": "user", "content": input_text}]
     response = client.responses.create(
-        model="gpt-5.4-mini",
+        model="gpt-6-astra",
         temperature=0,
         tools=tools,
         instructions="You are an AI assistant that answers users question",

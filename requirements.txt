@@ -12,3 +12,12 @@ langchain-qdrant
 jq
 python-docx
 docx2txt
+streamlit>=1.0.0
+# tavily search tool
+tavily-python
+# web scraping
+beautifulsoup4
+readability-lxml
+trafilatura requests
+lxml
+

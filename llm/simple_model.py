@@ -44,39 +44,42 @@ print("="*50)
 input_text = input("User😁 : ").strip()
 input_list = [{"role": "user", "content": input_text}]
 response = client.responses.create(
-    model="gpt-5.4-mini",
-    temperature=0,
+    model="gpt-6-astra",
+    # temperature=0,
     tools=tools,
     instructions="You are an AI assistant that answers users question",
+    reasoning={"effort": "medium"},
     input=input_list,
     # include=["web_search_call.action.sources"]
 )
 
-input_list += response.output
+# input_list += response.output
 
 for item in response.output:
-    if item.type == "function_call":
-        if item.name == "get_weather":
-            result = get_weather(**json.loads(item.arguments))
-            input_list.append(
-                {
-                    "type": "function_call_output",
-                    "call_id": item.call_id,
-                    "output": json.dumps(result)
-                }
-            )
+    print(f"\nModel🗣️ : {item}\n")
+    
+#     if item.type == "function_call":
+#         if item.name == "get_weather":
+#             result = get_weather(**json.loads(item.arguments))
+#             input_list.append(
+#                 {
+#                     "type": "function_call_output",
+#                     "call_id": item.call_id,
+#                     "output": json.dumps(result)
+#                 }
+#             )
             
 
-response = client.responses.create(
-    model="gpt-5.4-mini",
-    temperature=0,
-    tools=tools,
-    instructions="You are an AI assistant that answers users question",
-    input=input_list,
+# response = client.responses.create(
+#     model="gpt-5.4-mini",
+#     # temperature=0,
+#     tools=tools,
+#     instructions="You are an AI assistant that answers users question",
+#     input=input_list,
     
-)
+# )
 
-print(f"\nModel🗣️ : {response.output}\n")
+# print(f"\nModel🗣️ : {response.output}\n")
 
 
 
