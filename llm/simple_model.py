@@ -24,7 +24,7 @@ tools = [
     {
         "type": "function",
         "name": "get_weather",
-        "description": "geth the weather condition of a location in realtime",
+        "description": "get the weather condition of a location in realtime",
         "parameters":{
             "type": "object",
             "properties":{
