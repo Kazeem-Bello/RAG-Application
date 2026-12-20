@@ -47,12 +47,12 @@ client = OpenAI(
     api_key=settings.OPENAI_API_KEY
 )
 
-def search_agent(query: str):
+def search_agent(input: str):
     response = client.responses.create(
         model="gpt-4.1",
         tools=[tools[0]],
         instructions="You are an agent that searches the web for recent and reliable information on a query",
-        input=f"find recent, reliable detailed information about: {query}"
+        input=input
     )
     
     input_list = [] + response.output  
@@ -108,3 +108,23 @@ def scrapper_agent(input: str):
         input=input_list,
     )
     return response.output_text 
+
+
+def writer_agent(topic, research):
+    system, human = writer_prompt.format_messages(topic=topic, research=research)
+    response = client.responses.create(
+        model="gpt-4.1",
+        instructions=system.content,
+        input=human.content,
+    )
+    return response.output_text
+
+
+def critic_agent(report):
+    system, human = critic_prompt.format_messages(report=report)
+    response = client.responses.create(
+        model="gpt-4.1",
+        instructions=system.content,
+        input=human.content,
+    )
+    return response.output_text

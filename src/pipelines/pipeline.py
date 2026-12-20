@@ -1,4 +1,11 @@
-from agents.agents import build_reader_agent, build_search_agent, writer_chain, critic_chain
+from agents.agents import (
+    build_reader_agent,
+    build_search_agent,
+    critic_agent,
+    search_agent,
+    scrapper_agent,
+    writer_agent
+)
 
 
 
@@ -11,11 +18,10 @@ def research_pipeline(query: str):
     print("step 1 - Search agent is working ...")
     print("="*50)
     
-    search_agent = build_search_agent()
-    search_results = search_agent.invoke({
-        "messages" : [("user", f"find recent, reliable detailed information about: {query}")]
-    })
-    state["search_results"] = search_results["messages"][-1].content
+    search_input = f"find recent, reliable detailed information about: {query}"
+    search_result = search_agent(search_input)
+    state["search_results"] = search_result
+
     print(f"\n search results: {state["search_results"]}")
     
     
@@ -24,14 +30,14 @@ def research_pipeline(query: str):
     print("step 2 - Research agent is working ...")
     print("="*50)
     
-    reader_agent = build_reader_agent()
-    reader_results = reader_agent.invoke({
-        "messages" : [(
-            "user", f"Based on the following search results about {query}, pick the most relevant Url and scrape it for deeper content.\n\n"
-            f"search results: \n {state["search_results"]}"
-        )]
-    })
-    state["scrapped_content"] = reader_results["messages"][-1].content
+    reader_input = (
+        f"Based on the following search results about {query}," 
+        "pick the most relevant Url and scrape it for deeper content.\n\n"
+        f"search results: \n {state["search_results"]}"
+    )
+    reader_result = scrapper_agent(reader_input)
+
+    state["scrapped_content"] = reader_result
     print(f"\n scrapped content: \n {state['scrapped_content']}")
     
     
@@ -45,10 +51,10 @@ def research_pipeline(query: str):
         f"scrapped_content: \n {state["scrapped_content"]}"
     )
     
-    state["report"] = writer_chain.invoke({
-        "topic": query,
-        "research": research_combined
-    })
+    state["report"] = writer_agent(
+        topic=query,
+        research=research_combined
+    )
     print(f"\n final report: \n {state["report"]}")
     
     
@@ -56,8 +62,8 @@ def research_pipeline(query: str):
     print("\n"+"="*50)
     print("step 4 - Critic is reviewing the report ...")
     print("="*50)
-    state["feedback"] = critic_chain.invoke({
-        "report": state["report"]
-    })
+    state["feedback"] = critic_agent(
+        report=state["report"]
+    )
     print(f"\n critic report:\n {state['feedback']}")
     return state["search_results"]

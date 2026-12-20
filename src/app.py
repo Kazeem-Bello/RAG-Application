@@ -306,40 +306,31 @@ def show_report(topic, results, running):
 def run_research(topic, results, progress):
     stage = "search"
     try:
-        from agents.agents import build_reader_agent, build_search_agent, critic_chain, writer_chain
+        from agents.agents import critic_agent, scrapper_agent, search_agent, writer_agent
 
-        search_response = build_search_agent().invoke({
-            "messages": [
-                ("user", f"Find recent, reliable and detailed information about: {topic}")
-            ]
-        })
-        results["search"] = search_response["messages"][-1].content
+        search_input = f"find recent, reliable detailed information about: {topic}"
+        results["search"] = search_agent(search_input)
 
         stage = "reader"
         show_progress(progress, results, active_stage=stage)
-        reader_response = build_reader_agent().invoke({
-            "messages": [(
-                "user",
-                f"Based on the following search results about '{topic}', "
-                f"pick the most relevant URL and scrape it for deeper content.\n\n"
-                f"Search Results:\n{results['search']}"
-            )]
-        })
-        results["reader"] = reader_response["messages"][-1].content
+        reader_input = (
+            f"Based on the following search results about {topic}, "
+            "pick the most relevant Url and scrape it for deeper content.\n\n"
+            f"search results: \n {results['search']}"
+        )
+        results["reader"] = scrapper_agent(reader_input)
 
         stage = "writer"
         show_progress(progress, results, active_stage=stage)
-        results["writer"] = writer_chain.invoke({
-            "topic": topic,
-            "research": (
-                f"SEARCH RESULTS:\n{results['search']}\n\n"
-                f"DETAILED SCRAPED CONTENT:\n{results['reader']}"
-            ),
-        })
+        research_combined = (
+            f"search_results: \n {results['search']}\n\n"
+            f"scrapped_content: \n {results['reader']}"
+        )
+        results["writer"] = writer_agent(topic=topic, research=research_combined)
 
         stage = "critic"
         show_progress(progress, results, active_stage=stage)
-        results["critic"] = critic_chain.invoke({"report": results["writer"]})
+        results["critic"] = critic_agent(report=results["writer"])
     except Exception as exc:
         st.session_state.failed_stage = stage
         logging.getLogger(__name__).error(
